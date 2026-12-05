@@ -9,6 +9,8 @@
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
   const OVERSCAN = 20;
   const GOLD_TTL = 7000;
+  const GOLD_CHANCE = 0.08; // chance for a new food to be golden
+  const GOLD_MIN_GAP = 5; // regular apples required before another golden one
   const SHAKE_TIME = 320;
   const BEST_KEY = "neonSnake.best";
   const SOUND_KEY = "neonSnake.sound";
@@ -93,6 +95,7 @@
   let dir = { x: DIRECTIONS.right.x, y: DIRECTIONS.right.y };
   let queue = [];
   let food = null;
+  let sinceGold = 0; // foods spawned since the last golden apple
   let score = 0;
   let best = Number.isFinite(storedBest) && storedBest > 0 ? storedBest : 0;
   let soundOn = readStore(SOUND_KEY, "1") !== "0";
@@ -196,7 +199,12 @@
     }
 
     const cell = free[Math.floor(Math.random() * free.length)];
-    const isGold = !forceApple && Math.random() < 0.16;
+    const isGold =
+      !forceApple &&
+      sinceGold >= GOLD_MIN_GAP &&
+      Math.random() < GOLD_CHANCE;
+
+    sinceGold = isGold ? 0 : sinceGold + 1;
 
     food = {
       x: cell.x,
@@ -282,6 +290,7 @@
     particles = [];
     shakeLeft = 0;
     food = null;
+    sinceGold = 0;
 
     scoreEl.textContent = "0";
     bestEl.textContent = String(best);
